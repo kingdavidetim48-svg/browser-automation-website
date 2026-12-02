@@ -12,11 +12,13 @@ export const resend = {
       to,
       subject,
       text,
+      idempotencyKey,
     }: {
       from: string
       to: string
       subject: string
       text: string
+      idempotencyKey?: string
     }): Promise<SendEmailResponse> {
       const apiKey = process.env.RESEND_API_KEY
       if (!apiKey) {
@@ -26,12 +28,17 @@ export const resend = {
         }
       }
 
+      const headers: Record<string, string> = {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+      }
+      if (idempotencyKey) {
+        headers["Idempotency-Key"] = idempotencyKey
+      }
+
       const response = await fetch("https://api.resend.com/emails", {
         method: "POST",
-        headers: {
-          Authorization: `Bearer ${apiKey}`,
-          "Content-Type": "application/json",
-        },
+        headers,
         body: JSON.stringify({ from, to, subject, text }),
       })
       const result = (await response.json()) as

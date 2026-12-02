@@ -231,18 +231,36 @@ export const runWorkflowTask = task({
     let browserbaseSessionId: string | undefined
     const getStagehand = async () => {
       if (stagehand) return stagehand
+
       const apiKey = process.env.BROWSERBASE_API_KEY
-      if (!apiKey) throw new Error("BROWSERBASE_API_KEY is not configured")
+      if (!apiKey) throw new Error("BROWSERBASE_API_KEY is not configured. Add it to .env.local.")
+
+      const model =
+        process.env.GOOGLE_GENERATIVE_AI_API_KEY || process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY
+          ? "google/gemini-2.5-flash"
+          : process.env.OPENAI_API_KEY
+            ? "openai/gpt-4o-mini"
+            : process.env.ANTHROPIC_API_KEY
+              ? "anthropic/claude-sonnet-4-20250514"
+              : "google/gemini-2.5-flash"
 
       stagehand = new Stagehand({
         env: "BROWSERBASE",
         apiKey,
-        projectId: process.env.BROWSERBASE_PROJECT_ID,
-        model: { modelName: "auto" },
+        projectId: process.env.BROWSERBASE_PROJECT_ID || undefined,
+        model,
         disablePino: true,
       })
       await stagehand.init()
       browserbaseSessionId = stagehand.browserbaseSessionID
+      logger.log("Browserbase session started", { browserbaseSessionId })
+      if (browserbaseSessionId) {
+        await updateWorkflowExecutionStatus({
+          executionId,
+          orgId: organizationId,
+          browserbaseSessionId,
+        })
+      }
       return stagehand
     }
 
@@ -339,7 +357,12 @@ export const runWorkflowTask = task({
         await broadcastExecutionUpdate(workflowId, executionId)
 
         try {
-          const output = await executor({ values, getStagehand })
+          const output = await executor({
+            values,
+            getStagehand,
+            executionId,
+            nodeId: id,
+          })
           outputs[id] = output
 
           const safeOutput = redactSensitiveData(output)

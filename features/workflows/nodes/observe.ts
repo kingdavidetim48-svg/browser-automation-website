@@ -7,7 +7,13 @@ export async function observe({
   stagehand: Stagehand
   instruction: string
 }) {
-  const results = await stagehand.observe(instruction)
+  if (!instruction || !instruction.trim()) {
+    throw new Error("Observe node requires an instruction. Configure it in the Editor panel.")
+  }
+
+  // observe(instruction, options?) — returns Action[] where Action has
+  // { selector, description, method?, arguments? }
+  const results = await stagehand.observe(instruction.trim())
 
   const matches = results.map(({ selector, description }) => ({
     selector,

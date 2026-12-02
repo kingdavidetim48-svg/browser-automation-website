@@ -4,11 +4,24 @@ export async function sendEmail({
   to,
   subject,
   body,
+  idempotencyKey,
 }: {
   to: string
   subject: string
   body: string
+  idempotencyKey?: string
 }) {
+  const recipient = to?.trim()
+  if (!recipient || !/^[^\s@,]+@[^\s@,]+\.[^\s@,]+$/.test(recipient)) {
+    throw new Error(`Send Email received an invalid recipient address: "${to ?? ""}"`)
+  }
+  if (!subject?.trim()) {
+    throw new Error("Send Email requires a non-empty subject.")
+  }
+  if (!body?.trim()) {
+    throw new Error("Send Email requires a non-empty body.")
+  }
+
   const from = process.env.RESEND_FROM_EMAIL
   if (!from) {
     throw new Error(
@@ -18,9 +31,10 @@ export async function sendEmail({
 
   const { data, error } = await resend.emails.send({
     from,
-    to,
-    subject,
+    to: recipient,
+    subject: subject.trim(),
     text: body,
+    idempotencyKey,
   })
 
   // The REST adapter returns { data, error }; throw so the run accurately marks

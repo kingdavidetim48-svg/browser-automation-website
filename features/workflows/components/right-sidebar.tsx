@@ -496,11 +496,14 @@ export function RightSidebar({ workflowId }: { workflowId: string }) {
   // TODO: read the currently selected node from React Flow.
   const selected = useStore((s) => s.nodes.find((n) => n.selected)) as StepNodeType | undefined
 
-  // TODO: auto-switch to the Editor tab when the selection changes.
+  // Auto-switch to the Editor tab whenever a node is newly selected (including
+  // re-selecting the same node after deselecting it).
   const [prevSelectedId, setPrevSelectedId] = useState(selected?.id)
-  if (selected && selected.id !== prevSelectedId) {
-    setPrevSelectedId(selected.id)
-    setTab("editor")
+  if (selected?.id !== prevSelectedId) {
+    setPrevSelectedId(selected?.id)
+    if (selected) {
+      setTab("editor")
+    }
   }
 
   return (

@@ -2,11 +2,11 @@ import { defineConfig } from "@trigger.dev/sdk"
 
 export default defineConfig({
   project: "proj_gbeboelriouqgmgjibwj",
-  dirs: ["features", "./src/trigger"],
+  dirs: ["./src/trigger"],
   runtime: "node",
   maxDuration: 900,
   retries: {
-    enabledInDev: true,
+    enabledInDev: false,
     default: {
       maxAttempts: 3,
       minTimeoutInMs: 1000,

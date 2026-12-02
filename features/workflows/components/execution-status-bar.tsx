@@ -38,7 +38,10 @@ export function ExecutionStatusBar() {
     (s) => s.status === "skipped"
   ).length
 
-  const settledCount = completedCount + failedCount + skippedCount
+  const settledCount =
+    latestExecution.status === "CANCELLED"
+      ? completedCount + failedCount
+      : completedCount + failedCount + skippedCount
   const progressPct =
     total > 0
       ? Math.min(100, Math.round((settledCount / total) * 100))
@@ -56,13 +59,13 @@ export function ExecutionStatusBar() {
           className={cn(
             "inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider border",
             latestExecution.status === "COMPLETED" &&
-              "bg-emerald-500/10 text-emerald-500 border-emerald-500/25",
+            "bg-emerald-500/10 text-emerald-500 border-emerald-500/25",
             latestExecution.status === "FAILED" &&
-              "bg-destructive/10 text-destructive border-destructive/25",
+            "bg-destructive/10 text-destructive border-destructive/25",
             latestExecution.status === "CANCELLED" &&
-              "bg-amber-500/10 text-amber-500 border-amber-500/25",
+            "bg-amber-500/10 text-amber-500 border-amber-500/25",
             latestExecution.isLive &&
-              "bg-blue-500/10 text-blue-500 border-blue-500/25"
+            "bg-blue-500/10 text-blue-500 border-blue-500/25"
           )}
         >
           {latestExecution.isLive && (
@@ -133,7 +136,9 @@ export function ExecutionStatusBar() {
                   ? "bg-destructive"
                   : latestExecution.status === "COMPLETED"
                     ? "bg-emerald-500"
-                    : "bg-blue-500"
+                    : latestExecution.status === "CANCELLED"
+                      ? "bg-amber-500"
+                      : "bg-blue-500"
               )}
               style={{ width: `${progressPct}%` }}
             />
